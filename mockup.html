@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>White Elephant Gift Exchange · Mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Chiron+GoRound+TC:wght@500;700;900&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #e04f4f;
+    --red-dark: #b8363c;
+    --green: #2f9e66;
+    --green-dark: #1d6e46;
+    --gold: #f6c85f;
+    --gold-dark: #d9a53a;
+    --cream: #fff8ec;
+    --ink: #4a2f2a;
+    --muted: #8a6f66;
+    --night-1: #0f1d3a;
+    --night-2: #23406e;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    /* Chiron GoRound TC 只在關鍵字含中文時補字 */
+    font-family: "Fredoka", "Chiron GoRound TC", "Noto Sans TC", sans-serif;
+    color: var(--cream);
+    background: linear-gradient(180deg, var(--night-1) 0%, var(--night-2) 70%, #3a5f94 100%);
+    overflow: hidden;
+  }
+  button { font-family: inherit; }
+
+  /* ---------- Background: snow, lights, hills ---------- */
+  #snow { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
+  .lights { position: fixed; top: 0; left: 0; width: 100%; height: 52px; z-index: 3; pointer-events: none; }
+  .lights .bulb { animation: twinkle 1.6s ease-in-out infinite; }
+  @keyframes twinkle { 0%,100% { opacity: 1; filter: drop-shadow(0 0 6px currentColor); } 50% { opacity: .45; filter: none; } }
+  .hills { position: fixed; bottom: 0; left: 0; width: 100%; height: 110px; z-index: 0; pointer-events: none; }
+
+  /* ---------- Screens ---------- */
+  .screen { position: fixed; inset: 0; z-index: 2; display: none; }
+  .screen.active { display: flex; animation: screenIn .6s ease-out; }
+  #game.active { display: grid; grid-template-rows: auto 1fr; }
+  @keyframes screenIn { from { opacity: 0; transform: scale(.98); } to { opacity: 1; transform: none; } }
+
+  .btn {
+    border: none; cursor: pointer; color: #fff; font-weight: 700; border-radius: 22px;
+    transition: transform .12s, box-shadow .12s;
+  }
+  .btn:active { transform: translateY(4px); }
+  .btn.green { background: var(--green); box-shadow: 0 7px 0 var(--green-dark), 0 12px 24px rgba(0,0,0,.3); }
+  .btn.red { background: var(--red); box-shadow: 0 7px 0 var(--red-dark), 0 12px 24px rgba(0,0,0,.3); }
+  .btn.ghost { background: rgba(255,255,255,.14); box-shadow: none; border: 2px solid rgba(255,255,255,.3); }
+  .btn:hover { filter: brightness(1.08); }
+
+  .status {
+    display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+    background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); color: #dfe8ff;
+    padding: 7px 14px; border-radius: 999px; font: 500 14px "Fredoka", sans-serif;
+  }
+  .status:hover { background: rgba(255,255,255,.18); }
+  .status .dot { width: 9px; height: 9px; border-radius: 50%; background: #5be38f; box-shadow: 0 0 8px #5be38f; }
+  .status.pulse .dot { animation: ping .6s ease-out; }
+  @keyframes ping { 50% { transform: scale(1.9); } }
+
+  /* ---------- Home ---------- */
+  #home { flex-direction: column; align-items: center; justify-content: center; gap: 2.2vh; text-align: center; padding-bottom: 60px; }
+  .elephant { width: min(30vh, 300px); height: auto; animation: bob 3s ease-in-out infinite; filter: drop-shadow(0 12px 18px rgba(0,0,0,.35)); }
+  #home h1 {
+    margin: 0; font-family: "Mountains of Christmas", cursive; font-size: clamp(48px, 9vh, 110px); line-height: 1;
+    text-shadow: 0 5px 0 var(--red-dark), 0 10px 24px rgba(0,0,0,.4);
+  }
+  #home .tagline { font-size: clamp(20px, 3vh, 32px); font-weight: 600; color: var(--gold); }
+  #home .actions { display: flex; gap: 32px; margin-top: 2vh; }
+  #home .actions .btn { font-size: clamp(24px, 3.6vh, 40px); padding: .5em 1.3em; }
+  #home .foot { display: flex; align-items: center; gap: 16px; margin-top: 1.5vh; font-size: 15px; color: #b9c8e8; }
+  kbd { background: rgba(255,255,255,.15); border-radius: 6px; padding: 1px 7px; font-family: inherit; }
+
+  /* ---------- Slides ---------- */
+  #slides { flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 56px 0 70px; }
+  .slide {
+    display: none; position: relative;
+    width: min(1280px, 90vw); height: min(760px, 76vh);
+    background: var(--cream); color: var(--ink); border-radius: 32px;
+    box-shadow: 0 10px 0 var(--gold-dark), 0 30px 60px rgba(0,0,0,.45);
+    padding: 4.5vh 4vw; overflow: hidden;
+  }
+  .slide.active { display: flex; flex-direction: column; animation: slideIn .5s cubic-bezier(.2,.9,.3,1.1); }
+  .slide.active.from-left { animation-name: slideInLeft; }
+  @keyframes slideIn { from { opacity: 0; transform: translateX(80px); } to { opacity: 1; transform: none; } }
+  @keyframes slideInLeft { from { opacity: 0; transform: translateX(-80px); } to { opacity: 1; transform: none; } }
+  .slide::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 14px;
+    background: repeating-linear-gradient(45deg, var(--red) 0 14px, #fff 14px 28px);
+  }
+  .slide .step { font-size: clamp(14px, 2vh, 20px); font-weight: 700; letter-spacing: .2em; color: var(--red); }
+  .slide h2 {
+    margin: .2vh 0 2.5vh; font-family: "Mountains of Christmas", cursive; font-size: clamp(40px, 7.5vh, 80px); line-height: 1;
+    color: var(--green-dark);
+  }
+  .slide p, .slide li { font-size: clamp(19px, 3vh, 32px); line-height: 1.4; }
+  .slide b { color: var(--red-dark); }
+  .slide .body { flex: 1; min-height: 0; display: grid; gap: 3vw; align-items: center; }
+
+  /* Slide 1: three rows, shown top to bottom */
+  .s1 .body { grid-template-rows: repeat(3, 1fr); gap: 2vh; align-items: stretch; }
+  .s1 .row {
+    display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 2vw;
+    background: #fff; border: 3px solid #f0e2c8; border-radius: 22px; padding: 1vh 2.5vw; min-height: 0;
+  }
+  .s1 .row p { margin: 0; }
+  .badge {
+    width: 1.7em; height: 1.7em; border-radius: 50%; display: grid; place-items: center;
+    background: var(--gold); color: var(--ink); font-weight: 700; font-size: clamp(20px, 3.2vh, 34px);
+  }
+  .art { display: flex; align-items: center; gap: 1.4vw; }
+  .art .who { display: flex; flex-direction: column; align-items: center; gap: .4vh; }
+  .art .gift-ico { width: min(5.5vw, 8vh); height: min(5.5vw, 8vh); }
+  .art .p-ico { width: min(5vw, 8vh); height: auto; }
+  .art .arrow { font-size: clamp(20px, 3vh, 32px); color: var(--gold-dark); font-weight: 700; }
+  .numtag { font-weight: 700; font-size: clamp(14px, 2.1vh, 24px); padding: .1em .7em; border-radius: 10px; color: #fff; }
+  .numtag.p { background: var(--green); } .numtag.g { background: var(--red); }
+  .mini { padding: 5px; border-radius: 14px; background: repeating-linear-gradient(45deg, var(--red) 0 9px, #fff 9px 18px); }
+  .mini .in { background: var(--cream); border-radius: 10px; padding: .8vh 1vw; display: flex; flex-direction: column; gap: .6vh; align-items: flex-start; }
+  .mini .kw { font-size: clamp(15px, 2.2vh, 24px); font-weight: 700; color: #fff; padding: .05em .55em; border-radius: 999px; }
+  .mini .kw:nth-child(1) { background: var(--red); } .mini .kw:nth-child(2) { background: var(--green); margin-left: .6em; } .mini .kw:nth-child(3) { background: var(--gold-dark); margin-left: .25em; }
+  .guess {
+    font-size: clamp(36px, 7vh, 72px); font-weight: 700; color: #fff; background: var(--green); width: 1.4em; height: 1.4em;
+    border-radius: 50%; display: grid; place-items: center; box-shadow: 0 5px 0 var(--green-dark);
+  }
+
+  /* Slide 2 */
+  .s2 .body { grid-template-rows: auto auto auto auto; align-content: center; gap: 2.2vh; }
+  .options { display: grid; grid-template-columns: 1fr auto 1fr; gap: 2vw; align-items: stretch; }
+  .opt-card { border-radius: 24px; padding: 1.8vh 2vw; color: #fff; display: flex; gap: 1.4vw; align-items: center; }
+  .opt-card.pick { background: var(--green); box-shadow: 0 6px 0 var(--green-dark); }
+  .opt-card.steal { background: var(--red); box-shadow: 0 6px 0 var(--red-dark); }
+  .opt-card .ico { font-size: clamp(40px, 7.5vh, 80px); line-height: 1; }
+  .opt-card h3 { margin: 0; font-size: clamp(26px, 4.4vh, 48px); letter-spacing: .05em; }
+  .opt-card p { margin: .3vh 0 0; font-size: clamp(16px, 2.4vh, 26px); line-height: 1.3; opacity: .95; }
+  .or { align-self: center; font-size: clamp(22px, 3.5vh, 36px); font-weight: 700; color: var(--muted); }
+  .chain { display: flex; align-items: center; gap: 1.2vw; justify-content: center; font-size: clamp(18px, 2.8vh, 30px); }
+  .chain .bubble { background: #fff; border: 3px solid #f0e2c8; border-radius: 18px; padding: .35em .9em; font-weight: 600; }
+  .chain .arrow { font-size: 1.4em; color: var(--gold-dark); }
+  .rule {
+    display: flex; flex-direction: column; align-items: center; gap: 1vh;
+    background: #fff1d6; border: 3px dashed var(--gold-dark); border-radius: 20px; padding: 1.2vh 1.5vw;
+    font-size: clamp(18px, 2.7vh, 30px); font-weight: 600;
+  }
+  .rule .states { display: flex; align-items: center; gap: .6em; }
+  .rule small { font-size: .78em; color: var(--muted); font-weight: 500; }
+  .rule .state { padding: .12em .65em; border-radius: 12px; color: #fff; font-weight: 700; }
+  .rule .s0 { background: var(--green); } .rule .s1 { background: var(--gold-dark); } .rule .s2 { background: #8a8a8a; }
+  .rule.freeze { background: #e8f3ff; border-color: #6ea8e0; }
+  /* Slide 3 */
+  .s3 .body { grid-template-rows: 1fr auto; gap: 2vh; }
+  .timeline { position: relative; display: flex; justify-content: space-between; align-items: flex-end; padding: 13vh 2vw 0; }
+  .timeline .who { position: relative; display: flex; flex-direction: column; align-items: center; gap: .6vh; z-index: 1; }
+  .timeline svg.p { width: min(9vw, 13vh); height: auto; }
+  .timeline .gap { align-self: center; font-size: clamp(28px, 5vh, 54px); color: var(--muted); font-weight: 700; }
+  .timeline .step-arrow { align-self: center; font-size: clamp(24px, 4vh, 44px); color: var(--gold-dark); }
+  .callout {
+    position: absolute; top: calc(100% + 1vh); left: 50%; transform: translateX(-50%); white-space: nowrap;
+    background: var(--green); color: #fff; font-weight: 700; font-size: clamp(15px, 2.3vh, 24px);
+    padding: .3em .8em; border-radius: 12px;
+  }
+  .callout::before { content: ""; position: absolute; left: 50%; top: -8px; margin-left: -8px; border: 8px solid transparent; border-top: 0; border-bottom-color: var(--green); }
+  .arc { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .arc path { fill: none; stroke: var(--red); stroke-width: 5; stroke-dasharray: 12 10; stroke-linecap: round; animation: march 1s linear infinite; }
+  @keyframes march { to { stroke-dashoffset: -22; } }
+  .arc-label {
+    position: absolute; top: 0; left: 50%; transform: translateX(-50%) rotate(-2deg);
+    background: var(--red); color: #fff; font-weight: 700; font-size: clamp(18px, 3vh, 32px);
+    padding: .3em 1em; border-radius: 16px; box-shadow: 0 5px 0 var(--red-dark); white-space: nowrap; z-index: 2;
+  }
+  .s3 .closing { text-align: center; margin: 4vh 0 0; }
+  .arc-label .except { display: block; text-align: center; font-size: .62em; font-weight: 600; opacity: .9; }
+
+  /* 投影片逐步出現：每按一次 Next 顯示下一組 data-frag。用 scale 屬性，不蓋掉元素自己的 transform */
+  .frag { visibility: hidden; opacity: 0; }
+  .frag.in { visibility: visible; opacity: 1; animation: appear .4s cubic-bezier(.3,1.6,.5,1) var(--d, 0s) both; }
+  @keyframes appear { from { opacity: 0; scale: .85; } to { opacity: 1; scale: 1; } }
+  .s3 .closing .frag { display: inline-block; }
+
+  .slide-nav { display: flex; align-items: center; gap: 28px; }
+  .slide-nav .btn { font-size: clamp(18px, 2.6vh, 26px); padding: .45em 1.1em; }
+  .dots-nav { display: flex; gap: 10px; }
+  .dots-nav span { width: 12px; height: 12px; border-radius: 50%; background: rgba(255,255,255,.3); transition: all .3s; }
+  .dots-nav span.on { background: var(--gold); width: 32px; border-radius: 6px; }
+  .nav-hint { position: fixed; bottom: 14px; left: 0; right: 0; text-align: center; font-size: 14px; color: #8fa3cc; }
+
+  /* ---------- Game header ---------- */
+  header {
+    position: relative; padding: 46px 28px 4px;
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 20px;
+  }
+  .title h1 {
+    margin: 0; font-family: "Mountains of Christmas", cursive; font-size: 44px; line-height: 1; letter-spacing: 1px;
+    text-shadow: 0 3px 0 var(--red-dark), 0 6px 16px rgba(0,0,0,.35);
+  }
+  .title h1 .icon { display: inline-block; font-size: 34px; animation: wobble 2.4s ease-in-out infinite; }
+  .title .sub { font-size: 17px; font-weight: 600; color: var(--gold); margin-top: 4px; letter-spacing: .5px; }
+  @keyframes wobble { 0%,100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+  .side { display: flex; align-items: center; gap: 12px; }
+  .legend {
+    display: flex; gap: 16px; font-size: 16px; font-weight: 600; background: var(--cream); color: var(--ink);
+    padding: 7px 16px; border-radius: 14px; box-shadow: 0 4px 0 var(--gold-dark);
+  }
+  .legend b { color: var(--red-dark); }
+
+  /* ---------- 4 x 4 grid ---------- */
+  main {
+    position: relative; min-height: 0; padding: 20px 28px 22px;
+    display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(4, 1fr); gap: 20px 22px;
+  }
+  /* 字級用 cqh（卡片高度的 %），投影機解析度不同也會等比例縮放 */
+  .card { position: relative; container-type: size; perspective: 1200px; min-height: 0; }
+  main.deal .card { animation: deal .55s cubic-bezier(.3,1.5,.5,1) backwards; animation-delay: calc(var(--i) * 45ms); }
+  @keyframes deal { from { opacity: 0; transform: translateY(40px) scale(.7) rotate(-6deg); } }
+  .flipper { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .9s cubic-bezier(.3,1.5,.5,1); }
+  .card.revealed .flipper { transform: rotateY(180deg); }
+  .face {
+    position: absolute; inset: 0; border-radius: 18px; overflow: hidden; transition: filter .6s;
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    box-shadow: 0 7px 0 rgba(0,0,0,.22), 0 14px 24px rgba(0,0,0,.3);
+  }
+  .front { padding: 7px; background: repeating-linear-gradient(45deg, var(--red) 0 12px, #fff 12px 24px); }
+  .front .inner {
+    position: relative; height: 100%; border-radius: 12px; background: var(--cream); color: var(--ink);
+    display: flex; align-items: center; padding: 6cqh 5cqw 4cqh;
+  }
+  .keywords { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4cqh; align-items: flex-start; max-width: 74%; }
+  .keywords li {
+    font-size: 17cqh; font-weight: 700; line-height: 1.05; color: #fff;
+    padding: .1em .5em .12em; border-radius: 999px; box-shadow: 0 3px 0 rgba(0,0,0,.15);
+    max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .keywords li:nth-child(1) { background: var(--red); transform: rotate(-2deg); }
+  .keywords li:nth-child(2) { background: var(--green); transform: rotate(1.5deg); margin-left: 5cqw; }
+  .keywords li:nth-child(3) { background: var(--gold-dark); transform: rotate(-1deg); margin-left: 2cqw; }
+  .mascot { position: absolute; right: 3cqw; bottom: 4cqh; width: 46cqh; height: 46cqh; animation: bob 2.8s ease-in-out infinite; }
+  .card:nth-child(4n+2) .mascot { animation-delay: -.7s; }
+  .card:nth-child(4n+3) .mascot { animation-delay: -1.4s; }
+  .card:nth-child(4n) .mascot { animation-delay: -2.1s; }
+  @keyframes bob { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-5px) rotate(3deg); } }
+
+  .back {
+    transform: rotateY(180deg);
+    background: radial-gradient(circle at 50% 35%, #3cb878 0%, var(--green) 45%, var(--green-dark) 100%);
+    border: 5px dotted var(--gold);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    padding: 6cqh 5cqw 4cqh;
+  }
+  .back .label { font-size: 8cqh; font-weight: 700; letter-spacing: .25em; color: var(--gold); }
+  .back .answer {
+    font-size: min(21cqh, 11cqw); font-weight: 700; line-height: 1.05; color: #fff; margin: 1cqh 0 3cqh;
+    text-shadow: 0 3px 0 var(--green-dark), 0 0 18px rgba(255,255,255,.25);
+  }
+  .back .hint { font-size: 7.5cqh; font-weight: 500; opacity: .85; display: flex; gap: .4em; }
+  .back .hint span { background: rgba(0,0,0,.18); padding: .1em .5em; border-radius: 8px; }
+  .back .spark { position: absolute; color: var(--gold); font-size: 10cqh; animation: sparkle 1.8s ease-in-out infinite; }
+  @keyframes sparkle { 0%,100% { transform: scale(.6) rotate(0); opacity: .4; } 50% { transform: scale(1.2) rotate(90deg); opacity: 1; } }
+
+  .tag {
+    position: absolute; z-index: 5; top: -10px; left: 14px;
+    background: var(--green); color: #fff; font-weight: 700; font-size: max(14px, 10cqh); line-height: 1;
+    padding: .25em .7em .25em 1.15em; border-radius: 5px 16px 16px 5px; box-shadow: 0 3px 0 var(--green-dark);
+  }
+  .tag::before {
+    content: ""; position: absolute; left: .4em; top: 50%; width: .4em; height: .4em; margin-top: -.2em;
+    border-radius: 50%; background: var(--cream);
+  }
+  .card.revealed .tag { background: var(--red); box-shadow: 0 3px 0 var(--red-dark); }
+
+  .card.opening .flipper { animation: shake .7s ease-in-out; }
+  @keyframes shake {
+    20% { transform: scale(1.06) rotate(-4deg); } 40% { transform: scale(1.08) rotate(4deg); }
+    60% { transform: scale(1.08) rotate(-3deg); } 80% { transform: scale(1.06) rotate(2deg); }
+  }
+
+  /* ---------- Steal states ---------- */
+  .steal-meter {
+    position: absolute; z-index: 5; right: 12px; top: -10px;
+    display: none; align-items: center; gap: .3em;
+    background: var(--cream); color: var(--ink); font-size: max(12px, 8cqh); font-weight: 700; line-height: 1;
+    padding: .2em .4em .2em .7em; border-radius: 999px; box-shadow: 0 3px 0 var(--gold-dark);
+  }
+  .card.revealed .steal-meter, .card[data-steals="1"] .steal-meter, .card[data-steals="2"] .steal-meter { display: inline-flex; }
+  .steal-meter .slot {
+    width: 1.7em; height: 1.7em; border-radius: 50%; border: 2px dashed #c9b8a6;
+    display: grid; place-items: center; font-size: .85em; filter: grayscale(1); opacity: .45;
+  }
+  .card[data-steals="1"] .slot:nth-child(1),
+  .card[data-steals="2"] .slot { border: 2px solid var(--red); background: #ffe1e1; filter: none; opacity: 1; }
+
+  .sticker {
+    position: absolute; z-index: 6; left: -8px; bottom: -8px; display: none;
+    background: var(--gold); color: var(--ink); font-weight: 700; font-size: 10cqh; line-height: 1.1;
+    padding: .35em .6em; border-radius: 10px; transform: rotate(-7deg);
+    box-shadow: 0 4px 0 var(--gold-dark), 0 6px 12px rgba(0,0,0,.25);
+  }
+  .sticker small { display: block; font-size: .62em; font-weight: 600; opacity: .8; }
+  .card[data-steals="1"] .sticker { display: block; }
+  .card.just-stolen .sticker { animation: pop .55s cubic-bezier(.3,1.8,.5,1); }
+  @keyframes pop { 0% { transform: rotate(-7deg) scale(0); } 100% { transform: rotate(-7deg) scale(1); } }
+
+  .cross { position: absolute; inset: -6px; z-index: 6; width: calc(100% + 12px); height: calc(100% + 12px); display: none; pointer-events: none; }
+  .cross path { fill: none; stroke: #ff3b3b; stroke-width: 14; stroke-linecap: round; filter: drop-shadow(0 4px 0 #8f1c22); }
+  .card[data-steals="2"] .cross { display: block; }
+  /* filter 放在 .face，放在 .flipper 會讓 3D 翻面失效 */
+  .card[data-steals="2"] .face { filter: grayscale(.75) brightness(.7); }
+  .card.just-stolen .cross path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw .35s ease-out forwards; }
+  .card.just-stolen .cross path:nth-child(2) { animation-delay: .3s; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+
+  /* 章壓在卡片下緣，答案文字保持可讀 */
+  .stamp {
+    position: absolute; z-index: 7; left: 50%; bottom: -12px; display: none;
+    transform: translateX(-50%) rotate(-5deg);
+    background: #fff; color: #d62828; border: 4px solid #d62828; border-radius: 12px;
+    font-weight: 700; font-size: 11cqh; line-height: 1; padding: .25em .7em; letter-spacing: .08em; white-space: nowrap;
+    box-shadow: 0 6px 16px rgba(0,0,0,.35);
+  }
+  .card[data-steals="2"] .stamp { display: block; }
+  .card.just-stolen .stamp { animation: stamp .45s .6s cubic-bezier(.3,1.6,.5,1) both; }
+  @keyframes stamp { 0% { transform: translateX(-50%) rotate(-5deg) scale(2.4); opacity: 0; } 100% { transform: translateX(-50%) rotate(-5deg) scale(1); opacity: 1; } }
+
+  .confetti { position: fixed; z-index: 20; width: 10px; height: 14px; pointer-events: none; border-radius: 2px;
+    animation: burst 1.3s cubic-bezier(.15,.7,.4,1) forwards; }
+  .confetti.round { border-radius: 50%; width: 10px; height: 10px; }
+  @keyframes burst { 100% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); opacity: 0; } }
+
+  /* ---------- Data source dialog ---------- */
+  dialog {
+    border: none; border-radius: 22px; padding: 0; width: min(760px, 92vw);
+    background: var(--cream); color: var(--ink); box-shadow: 0 8px 0 var(--gold-dark), 0 24px 60px rgba(0,0,0,.5);
+    font-family: "Fredoka", sans-serif;
+  }
+  dialog::backdrop { background: rgba(8,14,30,.65); backdrop-filter: blur(3px); }
+  .dlg-head { background: var(--red); color: #fff; padding: 16px 24px; font-size: 24px; font-weight: 700; }
+  .dlg-body { padding: 20px 24px 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .opt { background: #fff; border: 3px solid #f0e2c8; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .opt h3 { margin: 0; font-size: 20px; }
+  .opt p { margin: 0; font-size: 14px; line-height: 1.45; color: #7a625a; }
+  .opt input { font: inherit; font-size: 14px; padding: 9px 12px; border: 2px solid #e6d6ba; border-radius: 10px; }
+  .opt button { font-weight: 600; font-size: 16px; padding: 9px 14px; border: none; border-radius: 12px; cursor: pointer; color: #fff; }
+  .opt .go-sheet { background: var(--green); box-shadow: 0 3px 0 var(--green-dark); }
+  .opt .go-file { background: var(--red); box-shadow: 0 3px 0 var(--red-dark); }
+  .dlg-cols { grid-column: 1 / -1; font-size: 14px; color: #7a625a; }
+  .dlg-cols code { background: #f4ead6; padding: 3px 8px; border-radius: 6px; color: var(--ink); font-size: 13px; }
+
+  /* ---------- Mockup-only control panel ---------- */
+  .devpanel {
+    position: fixed; left: 50%; transform: translateX(-50%); bottom: 4px; z-index: 30; width: 330px;
+    background: rgba(255,255,255,.96); color: #333; border-radius: 14px;
+    box-shadow: 0 12px 30px rgba(0,0,0,.4); font: 14px -apple-system, sans-serif; overflow: hidden;
+  }
+  .devpanel:not([open]) { width: auto; opacity: .35; }
+  .devpanel:not([open]):hover { opacity: 1; }
+  .devpanel summary { cursor: pointer; padding: 4px 12px; background: #333; color: #fff; font-weight: 700; list-style: none; }
+  .devpanel .body { padding: 12px 14px; display: grid; gap: 10px; }
+  .devpanel .row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .devpanel button, .devpanel select { font: inherit; padding: 6px 10px; border-radius: 8px; border: 1px solid #ccc; background: #fff; cursor: pointer; }
+  .devpanel button.primary { background: var(--green); color: #fff; border-color: var(--green-dark); }
+  .devpanel button.warn { background: var(--red); color: #fff; border-color: var(--red-dark); }
+  .devpanel pre { margin: 0; background: #f4f1ea; border-radius: 8px; padding: 8px; font-size: 11px; line-height: 1.45; max-height: 200px; overflow: auto; }
+  .devpanel .note { font-size: 12px; color: #777; }
+</style>
+</head>
+<body>
+
+<!-- Shared illustrations -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="gift" viewBox="0 0 80 80">
+      <ellipse cx="40" cy="74" rx="26" ry="4" fill="rgba(0,0,0,.12)"/>
+      <rect x="13" y="34" width="54" height="38" rx="7" fill="#e04f4f"/>
+      <rect x="9" y="24" width="62" height="14" rx="5" fill="#b8363c"/>
+      <rect x="36" y="24" width="8" height="14" fill="#f6c85f"/>
+      <ellipse cx="30" cy="18" rx="10" ry="6.5" fill="#f6c85f" transform="rotate(-20 30 18)"/>
+      <ellipse cx="50" cy="18" rx="10" ry="6.5" fill="#f6c85f" transform="rotate(20 50 18)"/>
+      <circle cx="40" cy="21" r="4.5" fill="#d9a53a"/>
+      <circle cx="30" cy="51" r="3.2" fill="#3a2421"/><circle cx="50" cy="51" r="3.2" fill="#3a2421"/>
+      <circle cx="31" cy="50" r="1" fill="#fff"/><circle cx="51" cy="50" r="1" fill="#fff"/>
+      <ellipse cx="23" cy="58" rx="4.5" ry="2.8" fill="#ff9db0" opacity=".9"/>
+      <ellipse cx="57" cy="58" rx="4.5" ry="2.8" fill="#ff9db0" opacity=".9"/>
+      <path d="M36 56 q4 4 8 0" stroke="#3a2421" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="player" viewBox="0 0 100 120">
+      <path d="M16 120 Q 16 80 50 80 Q 84 80 84 120 Z" fill="currentColor"/>
+      <rect x="30" y="78" width="40" height="9" rx="4.5" fill="#fff" opacity=".85"/>
+      <circle cx="50" cy="54" r="26" fill="#ffd9b8"/>
+      <circle cx="41" cy="55" r="3.2" fill="#3a2421"/><circle cx="59" cy="55" r="3.2" fill="#3a2421"/>
+      <ellipse cx="35" cy="63" rx="4.5" ry="2.6" fill="#ff9db0"/><ellipse cx="65" cy="63" rx="4.5" ry="2.6" fill="#ff9db0"/>
+      <path d="M45 64 q5 5 10 0" stroke="#3a2421" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      <path d="M24 40 Q 44 4 82 16 Q 72 28 76 40 Z" fill="#e04f4f"/>
+      <rect x="21" y="34" width="58" height="12" rx="6" fill="#fff"/>
+      <circle cx="83" cy="16" r="7" fill="#fff"/>
+    </symbol>
+  </defs>
+</svg>
+
+<canvas id="snow"></canvas>
+
+<svg class="lights" viewBox="0 0 1200 52" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M0 6 Q 60 30 120 6 T 240 6 T 360 6 T 480 6 T 600 6 T 720 6 T 840 6 T 960 6 T 1080 6 T 1200 6" stroke="#2b3a2b" stroke-width="2.5" fill="none"/>
+  <g id="bulbs"></g>
+</svg>
+
+<svg class="hills" viewBox="0 0 1200 110" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M0 60 Q 200 25 420 58 T 820 50 T 1200 54 V110 H0Z" fill="#dce8f7"/>
+  <path d="M0 85 Q 260 55 520 80 T 1000 72 T 1200 76 V110 H0Z" fill="#f4f8ff"/>
+</svg>
+
+<!-- ================= HOME ================= -->
+<section class="screen active" id="home">
+  <svg class="elephant" viewBox="0 0 240 230" aria-hidden="true">
+    <ellipse cx="120" cy="222" rx="70" ry="7" fill="rgba(0,0,0,.18)"/>
+    <ellipse cx="62" cy="112" rx="46" ry="56" fill="#e3e9f2" stroke="#b9c6d8" stroke-width="4"/>
+    <ellipse cx="178" cy="112" rx="46" ry="56" fill="#e3e9f2" stroke="#b9c6d8" stroke-width="4"/>
+    <ellipse cx="66" cy="114" rx="28" ry="36" fill="#ffc9d4"/>
+    <ellipse cx="174" cy="114" rx="28" ry="36" fill="#ffc9d4"/>
+    <circle cx="120" cy="112" r="60" fill="#f4f7fb" stroke="#b9c6d8" stroke-width="4"/>
+    <path d="M112 140 Q 104 186 130 192 Q 150 196 156 176" stroke="#b9c6d8" stroke-width="30" fill="none" stroke-linecap="round"/>
+    <path d="M112 140 Q 104 186 130 192 Q 150 196 156 176" stroke="#f4f7fb" stroke-width="22" fill="none" stroke-linecap="round"/>
+    <circle cx="97" cy="108" r="7" fill="#3a2421"/><circle cx="143" cy="108" r="7" fill="#3a2421"/>
+    <circle cx="99" cy="105" r="2.4" fill="#fff"/><circle cx="145" cy="105" r="2.4" fill="#fff"/>
+    <ellipse cx="82" cy="130" rx="9" ry="5" fill="#ff9db0"/><ellipse cx="158" cy="130" rx="9" ry="5" fill="#ff9db0"/>
+    <path d="M64 70 Q 110 4 202 22 Q 176 42 178 68 Z" fill="#e04f4f"/>
+    <rect x="58" y="60" width="126" height="20" rx="10" fill="#fff" transform="rotate(-3 121 70)"/>
+    <circle cx="204" cy="22" r="13" fill="#fff"/>
+    <use href="#gift" x="150" y="150" width="70" height="70"/>
+  </svg>
+  <h1>White Elephant Gift Exchange</h1>
+  <div class="tagline">🎄 Pick it. Steal it. Love it. 🎁</div>
+  <div class="actions">
+    <button class="btn green" id="btnIntro">📜 How to Play</button>
+    <button class="btn red" id="btnStart">🎁 Start Game</button>
+  </div>
+  <div class="foot">
+    <button class="status js-status"><span class="dot"></span><span class="js-status-text">Connecting…</span></button>
+    <span>Press <kbd>→</kbd> or your clicker to begin</span>
+  </div>
+</section>
+
+<!-- ================= SLIDES ================= -->
+<section class="screen" id="slides">
+  <!-- Slide 1 -->
+  <div class="slide s1">
+    <div class="step">HOW TO PLAY · 1 / 3</div>
+    <h2>What is a White Elephant?</h2>
+    <div class="body">
+      <div class="row frag" data-frag="1">
+        <span class="badge">1</span>
+        <p>Everyone brought <b>one gift</b>.<br>Each gift has a <b>number</b>: No. 1 to No. <span class="js-count"></span>.</p>
+        <div class="art">
+          <div class="who frag" data-frag="1" style="--d:.2s"><svg class="gift-ico"><use href="#gift"/></svg><span class="numtag g">No. 1</span></div>
+          <div class="who frag" data-frag="1" style="--d:.35s"><svg class="gift-ico"><use href="#gift"/></svg><span class="numtag g">No. 2</span></div>
+          <div class="who frag" data-frag="1" style="--d:.5s"><svg class="gift-ico"><use href="#gift"/></svg><span class="numtag g">No. 3</span></div>
+          <span class="arrow frag" data-frag="1" style="--d:.65s">…</span>
+        </div>
+      </div>
+      <div class="row frag" data-frag="2">
+        <span class="badge">2</span>
+        <p>Each gift shows <b>3 labels</b>.<br>Guess what is inside!</p>
+        <div class="art">
+          <div class="mini frag" data-frag="2" style="--d:.2s"><div class="in">
+            <span class="kw">#Summer</span><span class="kw">#Breezy</span><span class="kw">#Spins</span>
+          </div></div>
+          <span class="arrow frag" data-frag="2" style="--d:.4s">➜</span>
+          <span class="guess frag" data-frag="2" style="--d:.55s">?</span>
+        </div>
+      </div>
+      <div class="row frag" data-frag="3">
+        <span class="badge">3</span>
+        <p>Take turns to move,<br>in order of your <b>player number</b>.</p>
+        <div class="art">
+          <div class="who frag" data-frag="3" style="--d:.2s"><svg class="p-ico" viewBox="0 0 100 120" style="color:#2f9e66"><use href="#player"/></svg><span class="numtag p">1</span></div>
+          <span class="arrow frag" data-frag="3" style="--d:.3s">➜</span>
+          <div class="who frag" data-frag="3" style="--d:.4s"><svg class="p-ico" viewBox="0 0 100 120" style="color:#6a8fd8"><use href="#player"/></svg><span class="numtag p">2</span></div>
+          <span class="arrow frag" data-frag="3" style="--d:.5s">➜</span>
+          <div class="who frag" data-frag="3" style="--d:.6s"><svg class="p-ico" viewBox="0 0 100 120" style="color:#d9a53a"><use href="#player"/></svg><span class="numtag p">3</span></div>
+          <span class="arrow frag" data-frag="3" style="--d:.7s">…</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 2 -->
+  <div class="slide s2">
+    <div class="step">HOW TO PLAY · 2 / 3</div>
+    <h2>On your turn…</h2>
+    <div class="body">
+      <div class="options">
+        <div class="opt-card pick frag" data-frag="1">
+          <div class="ico">🎁</div>
+          <div><h3>PICK</h3><p>Choose a wrapped gift by its number. We open it on screen!</p></div>
+        </div>
+        <div class="or frag" data-frag="2">or</div>
+        <div class="opt-card steal frag" data-frag="2" style="--d:.15s">
+          <div class="ico">🖐</div>
+          <div><h3>STEAL</h3><p>Take an opened gift from another player.</p></div>
+        </div>
+      </div>
+      <div class="chain">
+        <span class="bubble frag" data-frag="3">😱 Your gift got stolen?</span>
+        <span class="arrow frag" data-frag="3" style="--d:.3s">➜</span>
+        <span class="bubble frag" data-frag="3" style="--d:.5s">You <b>pick</b> or <b>steal</b> right away!</span>
+      </div>
+      <div class="rule frag" data-frag="4">
+        <span>⚠️ Max <b>2 steals</b> per gift <small>(picking it does not count)</small></span>
+        <div class="states"><span class="state s0 frag" data-frag="4" style="--d:.4s">🎁 Picked</span><span class="frag" data-frag="4" style="--d:.6s">➜</span><span class="state s1 frag" data-frag="4" style="--d:.8s">🖐 Stolen 1</span><span class="frag" data-frag="4" style="--d:1s">➜</span><span class="state s2 frag" data-frag="4" style="--d:1.2s">🖐🖐 Stolen 2 = 🔒 Locked</span></div>
+      </div>
+      <div class="rule freeze frag" data-frag="5">
+        <span>🧊 A gift stolen this round <b>cannot be stolen again</b> in the same round.</span>
+      </div>
+    </div>
+  </div>
+  <!-- Slide 3 -->
+  <div class="slide s3">
+    <div class="step">HOW TO PLAY · 3 / 3</div>
+    <h2>Round 1 &amp; the final twist</h2>
+    <div class="body">
+      <div class="timeline">
+        <svg class="arc frag" data-frag="3" preserveAspectRatio="none" viewBox="0 0 100 100" aria-hidden="true">
+          <path d="M93 52 C 85 6, 15 6, 7 52" vector-effect="non-scaling-stroke"/>
+          <path d="M7 52 l -1.2 -8 M7 52 l 4 -6" vector-effect="non-scaling-stroke" style="stroke-dasharray:none;animation:none"/>
+        </svg>
+        <div class="arc-label frag" data-frag="3" style="--d:.3s">🔄 Player 1 may swap with anyone!<small class="except">except 🔒 locked gifts</small></div>
+        <div class="who frag" data-frag="1"><svg class="p" style="color:#2f9e66"><use href="#player"/></svg><span class="numtag p">Player 1</span><span class="callout">Pick only</span></div>
+        <span class="step-arrow frag" data-frag="2">➜</span>
+        <div class="who frag" data-frag="2" style="--d:.2s"><svg class="p" style="color:#6a8fd8"><use href="#player"/></svg><span class="numtag p">Player 2</span></div>
+        <span class="step-arrow frag" data-frag="2" style="--d:.4s">➜</span>
+        <div class="who frag" data-frag="2" style="--d:.6s"><svg class="p" style="color:#d9a53a"><use href="#player"/></svg><span class="numtag p">Player 3</span></div>
+        <span class="gap frag" data-frag="2" style="--d:.8s">· · ·</span>
+        <div class="who frag" data-frag="2" style="--d:1s"><svg class="p" style="color:#a46cd1"><use href="#player"/></svg><span class="numtag p">Player <span class="js-count"></span></span><span class="callout" style="background:var(--gold-dark)">Last turn</span></div>
+      </div>
+      <p class="closing"><span class="frag" data-frag="1">Player 1 has nothing to steal at the start, so they <b>pick</b>.</span><br><span class="frag" data-frag="3" style="--d:.5s">After the last player, Player 1 gets one last chance to <b>swap</b>, but not for a <b>locked</b> gift. 🎄</span></p>
+    </div>
+  </div>
+
+  <div class="slide-nav">
+    <button class="btn ghost" id="prevBtn">← Back</button>
+    <div class="dots-nav" id="dots"><span></span><span></span><span></span></div>
+    <button class="btn red" id="nextBtn">Next →</button>
+  </div>
+  <div class="nav-hint"><kbd>←</kbd> <kbd>→</kbd> or clicker to move · <kbd>Esc</kbd> back to title</div>
+</section>
+
+<!-- ================= GAME ================= -->
+<section class="screen" id="game">
+  <header>
+    <div class="title">
+      <h1><span class="icon">🎄</span> White Elephant Gift Exchange <span class="icon">🎁</span></h1>
+      <div class="sub">Merry Christmas &amp; happy stealing!</div>
+    </div>
+    <div class="side">
+      <div class="legend">
+        <span>Max <b>2</b> steals per gift</span>
+        <span>🖐 = stolen</span>
+        <span>❌ = locked</span>
+      </div>
+      <button class="status js-status"><span class="dot"></span><span class="js-status-text">Connecting…</span></button>
+    </div>
+  </header>
+  <main id="grid"></main>
+</section>
+
+<template id="cardTpl">
+  <div class="card">
+    <div class="flipper">
+      <div class="face front">
+        <div class="inner">
+          <ul class="keywords"><li></li><li></li><li></li></ul>
+          <svg class="mascot" aria-hidden="true"><use href="#gift"/></svg>
+        </div>
+      </div>
+      <div class="face back">
+        <span class="spark" style="top:14%;right:9%">✦</span>
+        <span class="spark" style="bottom:12%;left:7%;animation-delay:-.6s">✦</span>
+        <div class="label">IT'S A…</div>
+        <div class="answer"></div>
+        <div class="hint"><span class="k1"></span><span class="k2"></span><span class="k3"></span></div>
+      </div>
+    </div>
+    <div class="tag">No. <span class="num"></span></div>
+    <div class="steal-meter">Steals <span class="slot">🖐</span><span class="slot">🖐</span></div>
+    <div class="sticker">Stolen once!<small>One more = locked</small></div>
+    <svg class="cross" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <path pathLength="1" d="M8 12 Q 50 46 92 88" vector-effect="non-scaling-stroke"/>
+      <path pathLength="1" d="M92 10 Q 52 50 8 90" vector-effect="non-scaling-stroke"/>
+    </svg>
+    <div class="stamp">🔒 LOCKED</div>
+  </div>
+</template>
+
+<dialog id="sourceDlg">
+  <div class="dlg-head">🎅 Where are the gifts?</div>
+  <div class="dlg-body">
+    <div class="opt">
+      <h3>📊 Google Sheets</h3>
+      <p>Share the sheet as <b>Anyone with the link → Viewer</b>, then paste the link. Updates show within a few seconds.</p>
+      <input id="sheetUrl" placeholder="https://docs.google.com/spreadsheets/d/…">
+      <button class="go-sheet" id="goSheet">Connect sheet</button>
+    </div>
+    <div class="opt">
+      <h3>📁 Local CSV file</h3>
+      <p>Chrome or Edge only. Pick the file once. The page re-reads it every few seconds, so just edit and save.</p>
+      <div style="flex:1"></div>
+      <button class="go-file" id="goFile">Choose CSV file…</button>
+    </div>
+    <div class="dlg-cols">
+      First row is the header. Columns in order:
+      <code>No</code> <code>Keyword 1</code> <code>Keyword 2</code> <code>Keyword 3</code> <code>Answer</code> <code>Steals</code>
+    </div>
+  </div>
+</dialog>
+
+<details class="devpanel">
+  <summary>🛠 Mockup controls (not in final)</summary>
+  <div class="body">
+    <div class="note">Buttons edit the fake sheet below. The page polls every 2 s and only then sees the change, same as the real version.</div>
+    <div class="row">
+      <select id="pick"></select>
+      <button class="primary" id="btnReveal">Write answer</button>
+      <button class="warn" id="btnSteal">Steal +1</button>
+    </div>
+    <div class="row">
+      <button id="btnDemo">▶ Auto demo</button>
+      <button id="btnReset">↺ Reset</button>
+    </div>
+    <pre id="csv"></pre>
+  </div>
+</details>
+
+<script>
+  const MAX_STEALS = 2;
+  const POLL_MS = 2000;
+
+  // Fake sheet: No, Keyword 1, Keyword 2, Keyword 3, Answer, Steals
+  const INITIAL = [
+    [1,  'Summer',  'Breezy',   'Spins',     'Electric Fan',     0],
+    [2,  'Morning', 'Aroma',    'Caffeine',  'Pour-over Coffee Set', 1],
+    [3,  'Soft',    'Winter',   'Hug me',    'Plush Pillow',     2],
+    [4,  'Glow',    'Romantic', 'Desk',      '', 0],
+    [5,  'Music',   'Portable', 'Wireless',  '', 0],
+    [6,  'Sweet',   'Festive',  'Box',       '', 0],
+    [7,  'Green',   'Healing',  'Water me',  '', 0],
+    [8,  'Friends', 'Loud',     'No crying', '', 0],
+    [9,  'Warm',    'Neck',     'Fluffy',    '', 0],
+    [10, 'Fizzy',   'Kitchen',  'Bubbles',   '', 0],
+    [11, 'Steps',   'Wrist',    'Healthy',   '', 0],
+    [12, 'Night',   'Cozy',     'Books',     '', 0],
+    [13, 'Snap',    'Instant',  'Memories',  '', 0],
+    [14, 'Bath',    'Relax',    'Fizz',      '', 0],
+    [15, 'Crispy',  'Breakfast','Pop-up',    '', 0],
+    [16, 'Lucky',   'Surprise', 'Scratch',   '', 0],
+  ];
+  const DEMO_ANSWERS = {
+    4: 'Scented Candle', 5: 'Bluetooth Speaker', 6: 'Cookie Gift Box', 7: 'Succulent',
+    8: 'Party Board Game', 9: 'Wool Scarf', 10: 'Soda Maker', 11: 'Fitness Band',
+    12: 'Reading Lamp', 13: 'Instant Camera', 14: 'Bath Bomb Set', 15: 'Toaster', 16: 'Lottery Tickets',
+  };
+  let sheet = structuredClone(INITIAL);
+  let sourceLabel = 'Google Sheets (demo)';
+
+  // ---------- Screen flow: home → slides → game ----------
+  const screens = { home: document.getElementById('home'), slides: document.getElementById('slides'), game: document.getElementById('game') };
+  const slides = [...document.querySelectorAll('.slide')];
+  const dots = [...document.querySelectorAll('#dots span')];
+  let current = 'home';
+  let slideIdx = 0;
+  let fragStep = 0;
+  const fragsOf = s => [...s.querySelectorAll('[data-frag]')];
+  const maxFrag = s => Math.max(0, ...fragsOf(s).map(e => Number(e.dataset.frag)));
+
+  function show(name) {
+    Object.entries(screens).forEach(([k, el]) => el.classList.toggle('active', k === name));
+    current = name;
+    if (name === 'game') dealCards();
+  }
+
+  function setFrags(step) {
+    fragStep = step;
+    fragsOf(slides[slideIdx]).forEach(e => e.classList.toggle('in', Number(e.dataset.frag) <= step));
+    const done = slideIdx === slides.length - 1 && step === maxFrag(slides[slideIdx]);
+    document.getElementById('nextBtn').textContent = done ? "Let's play! 🎁" : 'Next →';
+  }
+
+  function goSlide(i, fromLeft = false, step = 0) {
+    slideIdx = i;
+    slides.forEach((s, j) => {
+      s.classList.toggle('active', j === i);
+      s.classList.toggle('from-left', j === i && fromLeft);
+    });
+    dots.forEach((d, j) => d.classList.toggle('on', j === i));
+    setFrags(step);
+  }
+
+  function next() {
+    if (current === 'home') { show('slides'); goSlide(0); }
+    else if (current === 'slides') {
+      if (fragStep < maxFrag(slides[slideIdx])) setFrags(fragStep + 1);
+      else if (slideIdx < slides.length - 1) goSlide(slideIdx + 1);
+      else show('game');
+    }
+  }
+
+  function prev() {
+    if (current !== 'slides') return;
+    if (fragStep > 0) setFrags(fragStep - 1);
+    else if (slideIdx > 0) goSlide(slideIdx - 1, true, maxFrag(slides[slideIdx - 1]));
+    else show('home');
+  }
+
+  document.getElementById('btnIntro').onclick = () => { show('slides'); goSlide(0); };
+  document.getElementById('btnStart').onclick = () => show('game');
+  document.getElementById('nextBtn').onclick = next;
+  document.getElementById('prevBtn').onclick = prev;
+
+  // 簡報筆通常送出 PageDown / PageUp 或方向鍵
+  addEventListener('keydown', e => {
+    if (document.querySelector('dialog[open]') || e.target.closest('input, select')) return;
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); next(); }
+    else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); prev(); }
+    else if (e.key === 'Escape') show('home');
+  });
+
+  function dealCards() {
+    const g = document.getElementById('grid');
+    g.classList.remove('deal'); void g.offsetWidth; g.classList.add('deal');
+    setTimeout(() => g.classList.remove('deal'), 2000);
+  }
+
+  // ---------- Core loop (kept in the real version): poll → parse → diff → animate ----------
+  const grid = document.getElementById('grid');
+  const tpl = document.getElementById('cardTpl');
+  const prevState = new Map();
+
+  function toGift(row) {
+    const [id, k1, k2, k3, answer, steals] = row;
+    return { id: String(id), keywords: [k1, k2, k3], answer: String(answer || '').trim(),
+             steals: Math.max(0, Math.min(MAX_STEALS, Number(steals) || 0)) };
+  }
+
+  function createCard(g, i) {
+    const card = tpl.content.firstElementChild.cloneNode(true);
+    card.dataset.id = g.id;
+    card.style.setProperty('--i', i);
+    card.querySelector('.num').textContent = g.id;
+    return card;
+  }
+
+  function paint(card, g) {
+    card.querySelectorAll('.keywords li').forEach((li, i) => li.textContent = g.keywords[i] || '');
+    ['k1','k2','k3'].forEach((c, i) => card.querySelector('.' + c).textContent = g.keywords[i] || '');
+    card.querySelector('.answer').textContent = g.answer;
+    card.dataset.steals = g.steals;
+  }
+
+  function sync(rows) {
+    let changed = false;
+    const gifts = rows.map(toGift);
+    gifts.forEach((g, i) => {
+      const old = prevState.get(g.id);
+      let card = grid.querySelector(`[data-id="${g.id}"]`);
+      if (!card) { card = createCard(g, i); grid.append(card); }
+      paint(card, g);
+      if (!old) {
+        card.classList.toggle('revealed', !!g.answer);
+      } else {
+        if (g.answer && !old.answer) { playReveal(card); changed = true; }
+        if (!g.answer && old.answer) card.classList.remove('revealed');
+        if (g.steals > old.steals) { playSteal(card); changed = true; }
+      }
+      prevState.set(g.id, g);
+    });
+    document.querySelectorAll('.js-count').forEach(el => el.textContent = gifts.length);
+    setStatus(changed);
+    renderCsv();
+  }
+
+  function playReveal(card) {
+    card.classList.add('opening');
+    setTimeout(() => {
+      card.classList.remove('opening');
+      card.classList.add('revealed');
+      setTimeout(() => confetti(card), 350);
+    }, 700);
+  }
+
+  function playSteal(card) {
+    card.classList.remove('just-stolen');
+    void card.offsetWidth;
+    card.classList.add('just-stolen');
+    setTimeout(() => card.classList.remove('just-stolen'), 1400);
+  }
+
+  function confetti(card) {
+    if (current !== 'game') return;
+    const r = card.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const colors = ['#e04f4f', '#2f9e66', '#f6c85f', '#ffffff', '#ff9db0'];
+    for (let i = 0; i < 46; i++) {
+      const p = document.createElement('span');
+      p.className = 'confetti' + (i % 3 === 0 ? ' round' : '');
+      const a = Math.random() * Math.PI * 2, d = 100 + Math.random() * 160;
+      p.style.left = cx + 'px'; p.style.top = cy + 'px';
+      p.style.background = colors[i % colors.length];
+      p.style.setProperty('--dx', Math.cos(a) * d + 'px');
+      p.style.setProperty('--dy', Math.sin(a) * d - 60 + 'px');
+      p.style.setProperty('--rot', (Math.random() * 720 - 360) + 'deg');
+      document.body.append(p);
+      setTimeout(() => p.remove(), 1400);
+    }
+  }
+
+  function setStatus(changed) {
+    const t = new Date().toLocaleTimeString('en-GB', { hour12: false });
+    document.querySelectorAll('.js-status-text').forEach(el => el.textContent = `${sourceLabel} · synced ${t}`);
+    if (changed) document.querySelectorAll('.js-status').forEach(s => {
+      s.classList.remove('pulse'); void s.offsetWidth; s.classList.add('pulse');
+    });
+  }
+
+  // ---------- Data source dialog (mockup: no real loading yet) ----------
+  const dlg = document.getElementById('sourceDlg');
+  document.querySelectorAll('.js-status').forEach(b => b.onclick = () => dlg.showModal());
+  document.getElementById('goSheet').onclick = () => { sourceLabel = 'Google Sheets'; dlg.close(); setStatus(true); };
+  document.getElementById('goFile').onclick = () => { sourceLabel = 'gifts.csv'; dlg.close(); setStatus(true); };
+
+  // ---------- Mockup controls ----------
+  const pick = document.getElementById('pick');
+  INITIAL.forEach(r => pick.add(new Option(`No. ${r[0]}`, r[0])));
+  const rowOf = id => sheet.find(r => String(r[0]) === String(id));
+
+  document.getElementById('btnReveal').onclick = () => {
+    const r = rowOf(pick.value);
+    if (!r[4]) r[4] = DEMO_ANSWERS[r[0]] || 'Mystery Gift';
+    renderCsv();
+  };
+  document.getElementById('btnSteal').onclick = () => {
+    const r = rowOf(pick.value);
+    r[5] = Math.min(MAX_STEALS, r[5] + 1);
+    renderCsv();
+  };
+  document.getElementById('btnReset').onclick = () => {
+    sheet = structuredClone(INITIAL);
+    prevState.clear(); grid.innerHTML = '';
+    sync(sheet);
+  };
+  document.getElementById('btnDemo').onclick = () => {
+    show('game');
+    const steps = [
+      () => { rowOf(5)[4] = DEMO_ANSWERS[5]; },
+      () => { rowOf(5)[5] = 1; },
+      () => { rowOf(10)[4] = DEMO_ANSWERS[10]; },
+      () => { rowOf(5)[5] = 2; },
+      () => { rowOf(2)[5] = 2; },
+      () => { rowOf(16)[4] = DEMO_ANSWERS[16]; },
+    ];
+    steps.forEach((fn, i) => setTimeout(() => { fn(); renderCsv(); }, 1500 + i * 2600));
+  };
+
+  function renderCsv() {
+    const head = 'No,Keyword 1,Keyword 2,Keyword 3,Answer,Steals';
+    document.getElementById('csv').textContent = [head, ...sheet.map(r => r.join(','))].join('\n');
+  }
+
+  // ---------- Background ----------
+  (function lights() {
+    const g = document.getElementById('bulbs');
+    const colors = ['#ff5a5a', '#5be38f', '#f6c85f', '#6ec3ff', '#ff9db0'];
+    for (let i = 0; i < 30; i++) {
+      const x = 20 + i * 40;
+      const y = 6 + 10 * Math.abs(Math.sin((x / 120) * Math.PI)) * (x < 120 ? 1.4 : 0.8);
+      const c = colors[i % colors.length];
+      g.insertAdjacentHTML('beforeend',
+        `<rect x="${x - 3}" y="${y - 2}" width="6" height="5" rx="1" fill="#2b3a2b"/>` +
+        `<ellipse class="bulb" cx="${x}" cy="${y + 9}" rx="5.5" ry="8" fill="${c}" color="${c}" style="animation-delay:${(i % 5) * -0.32}s"/>`);
+    }
+  })();
+
+  (function snow() {
+    const cv = document.getElementById('snow'), ctx = cv.getContext('2d');
+    let flakes = [];
+    function resize() {
+      cv.width = innerWidth; cv.height = innerHeight;
+      flakes = Array.from({ length: Math.round(innerWidth / 10) }, () => ({
+        x: Math.random() * cv.width, y: Math.random() * cv.height,
+        r: 1 + Math.random() * 3, s: .3 + Math.random() * 1, w: Math.random() * Math.PI * 2,
+      }));
+    }
+    function tick() {
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      ctx.fillStyle = 'rgba(255,255,255,.85)';
+      for (const f of flakes) {
+        f.y += f.s; f.w += .01; f.x += Math.sin(f.w) * .4;
+        if (f.y > cv.height) { f.y = -5; f.x = Math.random() * cv.width; }
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+      }
+      requestAnimationFrame(tick);
+    }
+    addEventListener('resize', resize); resize(); tick();
+  })();
+
+  // 支援 #game、#slide2、#slide2/3（第 2 張顯示到第 3 步），方便彩排時直接跳頁
+  const hash = location.hash.slice(1);
+  const m = hash.match(/^slide([1-3])(?:\/(\d+))?$/);
+  sync(sheet);
+  if (hash === 'game') show('game');
+  else if (m) { show('slides'); goSlide(Number(m[1]) - 1, false, Number(m[2] || 0)); }
+  setInterval(() => sync(sheet), POLL_MS);
+</script>
+</body>
+</html>
