@@ -81,6 +81,19 @@
 
   document.querySelectorAll('.js-status').forEach(pill => pill.onclick = () => dialog.showModal());
 
+  document.getElementById('copySample').onclick = async () => {
+    const url = 'https://docs.google.com/spreadsheets/d/1QEo7KzADCNc82Oi9iPA9Ja69ov-qD3fOfp_n_WHKTdk';
+    const status = document.getElementById('copySampleStatus');
+    try {
+      await navigator.clipboard.writeText(url);
+      status.textContent = 'Copied! Paste it above.';
+    } catch {
+      // Clipboard access can be unavailable when opening index.html as a local file.
+      sheetInput.value = url;
+      status.textContent = 'Sample link added above.';
+    }
+  };
+
   document.getElementById('goSheet').onclick = () => {
     const url = sheetInput.value.trim();
     const link = parseSheetLink(url);
