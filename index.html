@@ -273,6 +273,11 @@
       <h3>📊 Google Sheets</h3>
       <p>Share the sheet as <b>Anyone with the link → Viewer</b>, then paste the link. Updates show within a few seconds.</p>
       <input id="sheetUrl" placeholder="https://docs.google.com/spreadsheets/d/…">
+      <div class="sample-sheet">
+        <span>Sample data</span>
+        <button id="copySample" type="button">Copy me</button>
+        <span id="copySampleStatus" role="status"></span>
+      </div>
       <p class="err" id="sheetErr" hidden></p>
       <button class="go-sheet" id="goSheet">Connect sheet</button>
     </div>
