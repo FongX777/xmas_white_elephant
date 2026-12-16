@@ -415,3 +415,68 @@ dialog::backdrop { background: rgba(8,14,30,.65); backdrop-filter: blur(3px); }
 .dlg-cols { grid-column: 1 / -1; font-size: 14px; color: #7a625a; }
 .dlg-cols code { background: #f4ead6; padding: 3px 8px; border-radius: 6px; color: var(--ink); font-size: 13px; }
 
+/* Phones: scroll the board and rules instead of squeezing a projector layout. */
+@media (max-width: 600px), (max-height: 500px) and (pointer: coarse) {
+  .screen { overflow-y: auto; overflow-x: hidden; }
+  #home { justify-content: safe center; padding: 40px 20px 28px; }
+  #home h1 { font-size: 48px; }
+  .elephant { width: min(180px, 25svh); }
+  #home .tagline { font-size: 19px; }
+  #home .actions { flex-wrap: wrap; justify-content: center; gap: 18px; }
+  #home .actions .btn { font-size: 22px; }
+  #home .foot { flex-wrap: wrap; justify-content: center; font-size: 13px; }
+  #game.active { grid-template-rows: auto auto; align-content: start; }
+  header { padding: 38px 14px 8px; flex-direction: column; align-items: stretch; gap: 14px; }
+  .title h1 { white-space: normal; font-size: 30px; }
+  .side { flex-wrap: wrap; gap: 10px; }
+  .legend { order: 1; width: 100%; flex-wrap: wrap; justify-content: center; padding: 9px; gap: 8px; font-size: 12px; }
+  .timer-btn { min-height: 44px; }
+  main {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    /* board.js sets projector rows inline; phone rows grow with the gift count. */
+    grid-template-rows: none !important;
+    grid-auto-rows: 190px; gap: 22px 12px; padding: 20px 12px 32px;
+  }
+  .mascot { width: 30cqh; height: 30cqh; }
+  #turnTimer .panel { gap: 20px; padding: 16px; }
+  #turnTimer .label { font-size: 22px; text-align: center; }
+  #turnClock { width: min(64vw, 40svh); }
+  #turnTimer .btn { min-height: 44px; font-size: 20px; }
+  #turnTimer .controls { gap: 14px; }
+  #sourceDlg { max-height: calc(100svh - 24px); overflow-y: auto; }
+  .dlg-body { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+  .opt { min-width: 0; }
+  .opt input { min-width: 0; width: 100%; font-size: 16px; }
+  .opt button { min-height: 44px; }
+  .dlg-cols { line-height: 2; }
+  .dlg-cols code { white-space: nowrap; }
+  #slides { justify-content: flex-start; padding: 38px 0 28px; gap: 20px; }
+  .slide { width: calc(100% - 24px); height: auto; min-height: 65svh; flex-shrink: 0; padding: 28px 16px 20px; border-radius: 22px; overflow: visible; }
+  .slide h2 { font-size: 40px; }
+  .slide p { font-size: 18px; }
+  .slide .body { flex: none; gap: 16px; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+  .s1 .body { grid-template-rows: none; }
+  .s1 .row { grid-template-columns: auto 1fr; gap: 10px; padding: 12px; }
+  .s1 .art { grid-column: 2; justify-content: center; }
+  .art .gift-ico { width: 40px; height: 40px; }
+  .art .p-ico { width: 36px; }
+  .options, .s4 .body { grid-template-columns: minmax(0, 1fr); }
+  .opt-card { padding: 14px; gap: 14px; }
+  .opt-card h3 { font-size: 28px; }
+  .opt-card .ico { font-size: 40px; }
+  .or { text-align: center; }
+  .chain { flex-wrap: wrap; font-size: 18px; gap: 8px; }
+  .rule { font-size: 18px; padding: 12px; text-align: center; }
+  .rule .states { flex-wrap: wrap; justify-content: center; }
+  .timeline { padding: 95px 0 0; margin-bottom: 45px; }
+  .timeline svg.p { width: 44px; }
+  .timeline .numtag { font-size: 12px; padding: .2em .35em; }
+  .timeline .step-arrow, .timeline .gap { font-size: 22px; }
+  .callout { font-size: 13px; }
+  .arc-label { font-size: 16px; max-width: 100%; white-space: normal; text-align: center; }
+  .tip { padding: 12px; gap: 12px; }
+  #meetTimer { width: min(240px, 65vw); }
+  .slide-nav { gap: 12px; flex-wrap: wrap; justify-content: center; flex-shrink: 0; }
+  .slide-nav .btn { min-height: 44px; font-size: 18px; }
+}
+

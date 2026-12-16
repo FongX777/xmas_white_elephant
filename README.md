@@ -2,6 +2,8 @@
 
 A one-page app for running a Christmas white elephant gift exchange on a projector. It shows a title screen, four slides that explain the rules, and a board with one card per gift.
 
+![Game board showing gift keywords, revealed gifts, and locked gifts during play](docs/images/gameplay.png)
+
 The host runs the game from a spreadsheet. When the host types a gift's name, its card flips over. When the host raises a gift's steal count, the card gets a sticker or a lock. The page only displays what the spreadsheet says. It does not track players or turns.
 
 ## Run the app
