@@ -298,9 +298,16 @@
 </dialog>
 
 <button class="rules-button" id="rulesBtn" type="button" aria-haspopup="dialog" aria-controls="rulesDlg">📜 Game Rules</button>
-<dialog id="rulesDlg" aria-labelledby="rulesTitle">
-  <div class="dlg-head" id="rulesTitle">📜 Game rules · 遊戲規則</div>
+<dialog id="rulesDlg" lang="en" aria-labelledby="rulesTitle">
+  <div class="dlg-head rules-header">
+    <span id="rulesTitle">📜 Game rules</span>
+    <form method="dialog"><button class="btn rules-top-close" data-rules-close type="submit">Close</button></form>
+  </div>
   <div class="written-rules">
+    <div class="rules-languages" role="group" aria-label="Rules language">
+      <button type="button" class="btn" lang="en" data-rules-lang="en" aria-pressed="true">English</button>
+      <button type="button" class="btn" lang="zh-TW" data-rules-lang="zh-TW" aria-pressed="false">繁體中文</button>
+    </div>
     <section lang="en">
       <h2>Step by step</h2>
       <ol>
@@ -318,7 +325,7 @@
         <li>A gift stolen during a turn cannot be stolen again in that same turn, including the chain that follows.</li>
       </ul>
     </section>
-    <section lang="zh-Hant">
+    <section lang="zh-TW" hidden>
       <h2>遊戲步驟</h2>
       <ol>
         <li>活動前隨機抽出玩家號碼，決定出場順序。</li>
@@ -335,7 +342,7 @@
         <li>同一回合被搶過的禮物，不能再被搶，包含被搶後接續的連鎖行動。</li>
       </ul>
     </section>
-    <form method="dialog"><button class="btn green" autofocus>Close · 關閉</button></form>
+    <form method="dialog"><button id="rulesClose" data-rules-close class="btn green" autofocus>Close</button></form>
   </div>
 </dialog>
 

@@ -4,7 +4,25 @@
 
   const POLL_MS = 1500;
 
-  document.getElementById('rulesBtn').onclick = () => document.getElementById('rulesDlg').showModal();
+  const rulesDialog = document.getElementById('rulesDlg');
+  document.getElementById('rulesBtn').onclick = () => rulesDialog.showModal();
+  rulesDialog.querySelectorAll('[data-rules-lang]').forEach(button => {
+    button.onclick = () => {
+      const language = button.dataset.rulesLang;
+      rulesDialog.lang = language;
+      rulesDialog.querySelectorAll('section[lang]').forEach(section => {
+        section.hidden = section.lang !== language;
+      });
+      rulesDialog.querySelectorAll('[data-rules-lang]').forEach(control => {
+        control.setAttribute('aria-pressed', String(control === button));
+      });
+      document.getElementById('rulesTitle').textContent = language === 'en' ? '📜 Game rules' : '📜 遊戲規則';
+      rulesDialog.querySelectorAll('[data-rules-close]').forEach(control => {
+        control.textContent = language === 'en' ? 'Close' : '關閉';
+      });
+      rulesDialog.querySelector('.rules-languages').setAttribute('aria-label', language === 'en' ? 'Rules language' : '規則語言');
+    };
+  });
 
   // ---------- Status pill: one on the title screen, one on the board ----------
   // state is 'none', 'ok' or 'error'. styles.css hides the text while it is 'ok'.

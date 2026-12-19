@@ -493,3 +493,12 @@ dialog::backdrop { background: rgba(8,14,30,.65); backdrop-filter: blur(3px); }
   .slide-nav .btn { min-height: 44px; font-size: 18px; }
 }
 
+
+/* Language controls in the written rules dialog. */
+#rulesDlg .rules-languages { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+#rulesDlg .rules-languages [aria-pressed="true"] { background: var(--green-dark); color: white; }
+#rulesDlg section[hidden] { display: none; }
+
+#rulesDlg .rules-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+#rulesDlg .rules-header form { margin: 0; }
+#rulesDlg .rules-top-close { padding: 10px 16px; min-height: 44px; font-size: 16px; }
