@@ -2,6 +2,24 @@
 
 Pick a gift—or steal someone else's!
 
+## How to play in pictures
+
+**1. One gift each, 3 keywords, and turns in player-number order.**
+
+![One gift each, 3 keywords, and turns in player-number order.](images/rules-slide-1.png)
+
+**2. Pick or steal. Two steals lock a gift; no repeat steals in the same turn.**
+
+![Pick or steal. Two steals lock a gift; no repeat steals in the same turn.](images/rules-slide-2.png)
+
+**3. Player 1 picks first and gets a final swap, except for locked gifts.**
+
+![Player 1 picks first and gets a final swap, except for locked gifts.](images/rules-slide-3.png)
+
+**4. Before playing, check gift sizes and keywords and plan your pick.**
+
+![Before playing, check gift sizes and keywords and plan your pick.](images/rules-slide-4.png)
+
 ## 1. Step by step
 
 1. **Draw your number in advance.** Player numbers are drawn at random before the event to decide the turn order.

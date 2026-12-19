@@ -4,6 +4,8 @@
 
   const POLL_MS = 1500;
 
+  document.getElementById('rulesBtn').onclick = () => document.getElementById('rulesDlg').showModal();
+
   // ---------- Status pill: one on the title screen, one on the board ----------
   // state is 'none', 'ok' or 'error'. styles.css hides the text while it is 'ok'.
   function setStatus(state, text, { pulse = false } = {}) {

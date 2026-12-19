@@ -297,6 +297,48 @@
   </div>
 </dialog>
 
+<button class="rules-button" id="rulesBtn" type="button" aria-haspopup="dialog" aria-controls="rulesDlg">📜 Game rules</button>
+<dialog id="rulesDlg" aria-labelledby="rulesTitle">
+  <div class="dlg-head" id="rulesTitle">📜 Game rules · 遊戲規則</div>
+  <div class="written-rules">
+    <section lang="en">
+      <h2>Step by step</h2>
+      <ol>
+        <li>Player numbers are drawn at random before the event to decide turn order.</li>
+        <li>Bring one wrapped gift. At the event, write its gift number and 3 keywords on a provided sticky note and attach it to the gift.</li>
+        <li>Look at the gifts and keywords, then take turns by player number.</li>
+        <li>Player 1 picks a wrapped gift. On later turns, pick a wrapped gift by its number or steal an opened gift from another player.</li>
+        <li>If your gift is stolen, immediately pick or steal. Once this chain ends, the next player takes their turn.</li>
+        <li>After the last player's turn, Player 1 may make one final swap, but cannot take a locked gift.</li>
+      </ol>
+      <h2>Rules</h2>
+      <ul>
+        <li>Each gift can be stolen at most <b>twice</b>. Picking a wrapped gift does not count as a steal.</li>
+        <li>The second steal <b>locks</b> the gift. It cannot be stolen again or taken in the final swap.</li>
+        <li>A gift stolen during a turn cannot be stolen again in that same turn, including the chain that follows.</li>
+      </ul>
+    </section>
+    <section lang="zh-Hant">
+      <h2>遊戲步驟</h2>
+      <ol>
+        <li>活動前隨機抽出玩家號碼，決定出場順序。</li>
+        <li>每人帶一份包裝好的禮物。當天提供便利貼，請寫上禮物編號和 3 個關鍵字，貼在禮物上。</li>
+        <li>先看看禮物和關鍵字，再按玩家號碼輪流。</li>
+        <li>1 號玩家先選一份未拆的禮物。之後輪到你時，可以依編號選一份未拆的禮物，或搶別人已拆開的禮物。</li>
+        <li>禮物被搶走時，立刻選或搶。這段連鎖行動結束後，再輪到下一位玩家。</li>
+        <li>最後一位玩家的回合結束後，1 號玩家可以再交換一次，但不能換走鎖定的禮物。</li>
+      </ol>
+      <h2>遊戲規則</h2>
+      <ul>
+        <li>每份禮物<b>最多被搶 2 次</b>；選取未拆的禮物不算搶。</li>
+        <li>第 2 次被搶後就會<b>鎖定</b>，不能再搶，也不能成為最後交換的目標。</li>
+        <li>同一回合被搶過的禮物，不能再被搶，包含被搶後接續的連鎖行動。</li>
+      </ul>
+    </section>
+    <form method="dialog"><button class="btn green" autofocus>Close · 關閉</button></form>
+  </div>
+</dialog>
+
 <!-- Plain scripts, not ES modules: Chrome blocks modules on a file:// page. Order matters. -->
 <script src="core.js"></script>
 <script src="sources.js"></script>
