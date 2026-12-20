@@ -495,10 +495,24 @@ dialog::backdrop { background: rgba(8,14,30,.65); backdrop-filter: blur(3px); }
 
 
 /* Language controls in the written rules dialog. */
-#rulesDlg .rules-languages { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-#rulesDlg .rules-languages [aria-pressed="true"] { background: var(--green-dark); color: white; }
+#rulesDlg .rules-languages { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 20px; }
+#rulesDlg .rules-languages .btn {
+  background: #fff; color: var(--green-dark); border: 2px solid var(--green-dark);
+  border-radius: 12px; box-shadow: 0 3px 0 #d8d2bf;
+}
+#rulesDlg .rules-languages [aria-pressed="true"] {
+  background: var(--green-dark); color: #fff; box-shadow: 0 3px 0 #10452c;
+}
+#rulesDlg .rules-languages .btn:hover { background: #e3f0e6; }
+#rulesDlg .rules-languages [aria-pressed="true"]:hover { background: #155837; }
+#rulesDlg .btn:focus-visible { outline: 3px solid #142c4c; outline-offset: 4px; }
 #rulesDlg section[hidden] { display: none; }
 
 #rulesDlg .rules-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 #rulesDlg .rules-header form { margin: 0; }
-#rulesDlg .rules-top-close { padding: 10px 16px; min-height: 44px; font-size: 16px; }
+#rulesDlg .rules-top-close {
+  padding: 10px 20px; min-height: 44px; font-size: 16px;
+  background: var(--cream); color: #86232a; border: 2px solid #86232a;
+  border-radius: 12px; box-shadow: 0 3px 0 #86232a;
+}
+#rulesDlg .rules-top-close:hover { background: #ffe8d7; }
